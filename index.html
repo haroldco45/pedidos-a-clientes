@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedidos a Clientes — factu99</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   VARIABLES
+══════════════════════════════════════════════ */
+:root {
+  --bg:          #0f1117;
+  --surface:     #1a1d27;
+  --surface2:    #22263a;
+  --border:      #2e3352;
+  --border-light:#3d4468;
+  --accent:      #4f7cff;
+  --accent2:     #00d4aa;
+  --accent3:     #ff6b35;
+  --text:        #e8ecf4;
+  --text2:       #8b93b0;
+  --text3:       #5a6080;
+  --danger:      #ff4757;
+  --warn:        #ffa502;
+  --success:     #2ed573;
+  --input-bg:    #13161f;
+  --row-hover:   #1e2235;
+  --header-h:    52px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px;}
+
+/* ── TOPBAR ── */
+.topbar{height:var(--header-h);background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:10px;position:sticky;top:0;z-index:100;}
+.topbar-logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--accent);letter-spacing:-.3px;margin-right:6px;}
+.topbar-logo svg{width:22px;height:22px;}
+.btn-toolbar{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:14px;}
+.btn-toolbar:hover{border-color:var(--accent);color:var(--accent);background:#1e2540;}
+.btn-toolbar.success{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn-toolbar.success:hover{background:#3a67ee;}
+.toolbar-sep{width:1px;height:22px;background:var(--border);margin:0 3px;}
+.topbar-title{margin-left:auto;font-size:11px;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:.5px;}
+.clock{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:500;color:var(--accent2);background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:4px 10px;min-width:64px;text-align:center;}
+
+/* ── LAYOUT ── */
+.main{display:flex;height:calc(100vh - var(--header-h));}
+.sidebar{width:6px;background:linear-gradient(180deg,var(--accent) 0%,var(--accent2) 100%);flex-shrink:0;}
+.content{flex:1;overflow-y:auto;padding:20px;}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden;}
+.card-header{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text2);}
+.card-header .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+
+/* ── STATUS ROW ── */
+.status-row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--input-bg);}
+.field-num{display:flex;align-items:center;gap:8px;}
+.field-num label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.field-num input{width:140px;background:var(--surface2);border:1px solid var(--border-light);border-radius:6px;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:13px;padding:5px 10px;outline:none;transition:border-color .15s;}
+.field-num input:focus{border-color:var(--accent);}
+.status-badges{display:flex;gap:8px;margin-left:auto;}
+.badge-check{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:500;color:var(--text3);cursor:pointer;transition:all .15s;user-select:none;}
+.badge-check input{display:none;}
+.badge-check.checked{border-color:var(--accent2);color:var(--accent2);background:rgba(0,212,170,.08);}
+.badge-check.checked-warn{border-color:var(--warn);color:var(--warn);background:rgba(255,165,2,.08);}
+.badge-check.checked-danger{border-color:var(--danger);color:var(--danger);background:rgba(255,71,87,.08);}
+
+/* ── FORM GRID ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.form-col{padding:16px;border-right:1px solid var(--border);}
+.form-col:last-child{border-right:none;}
+.field-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.field-row:last-child{margin-bottom:0;}
+.field-row label{width:72px;font-size:11px;font-weight:500;color:var(--text2);flex-shrink:0;text-align:right;}
+.field-input{flex:1;background:var(--input-bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:6px 10px;outline:none;transition:border-color .15s,box-shadow .15s;}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(79,124,255,.15);}
+.field-input::placeholder{color:var(--text3);font-size:12px;}
+select.field-input{cursor:pointer;}
+.field-input.short{max-width:80px;}
+.field-input.medium{max-width:140px;}
+.btn-lookup{width:26px;height:26px;background:var(--surface2);border:1px solid var(--border);border-radius:5px;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:12px;flex-shrink:0;}
+.btn-lookup:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── MEMO / ADDRESS ── */
+.memo-area{padding:12px 16px;border-top:1px solid var(--border);}
+textarea.field-input{width:100%;resize:none;height:52px;font-size:12px;}
+.address-row{padding:10px 16px;display:flex;gap:12px;border-top:1px solid var(--border);}
+
+/* ── TOTALS BAR ── */
+.totals-bar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--border);background:var(--surface2);flex-wrap:wrap;}
+.total-item{display:flex;align-items:center;gap:8px;}
+.total-item label{font-size:11px;font-weight:500;color:var(--text2);white-space:nowrap;}
+.total-item .val{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--text);background:var(--input-bg);border:1px solid var(--border);border-radius:6px;padding:5px 12px;min-width:110px;text-align:right;}
+.total-item .val.total{color:var(--accent2);border-color:var(--accent2);font-size:15px;}
+.total-item .val.desc{color:var(--danger);border-color:rgba(255,71,87,.4);}
+.total-item .val.peso{color:var(--accent3);border-color:rgba(255,107,53,.4);}
+.sep-v{width:1px;height:28px;background:var(--border);}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{padding:10px 10px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;}
+tbody tr:hover{background:var(--row-hover);}
+tbody tr.new-row{background:rgba(79,124,255,.04);}
+tbody td{padding:5px 6px;vertical-align:middle;}
+.td-input{background:transparent;border:1px solid transparent;border-radius:4px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:12px;padding:4px 6px;width:100%;outline:none;transition:all .12s;}
+.td-input:focus{background:var(--input-bg);border-color:var(--accent);}
+.td-input.num{text-align:right;font-family:'IBM Plex Mono',monospace;}
+.btn-del{width:22px;height:22px;background:transparent;border:1px solid transparent;border-radius:4px;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .12s;}
+.btn-del:hover{background:rgba(255,71,87,.12);border-color:var(--danger);color:var(--danger);}
+.row-num{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3);text-align:center;}
+.add-row-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;color:var(--accent);font-size:12px;font-weight:500;cursor:pointer;border-top:1px solid var(--border);transition:background .12s;background:none;width:100%;text-align:left;border-radius:0 0 10px 10px;}
+.add-row-btn:hover{background:rgba(79,124,255,.07);}
+
+/* ── BOTTOM BAR ── */
+.bottom-bar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;z-index:99;}
+.btn-action{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:7px;border:none;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:600;transition:all .15s;letter-spacing:.2px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#3a67ee;transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,124,255,.4);}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--border-light);color:var(--text);}
+.btn-danger-soft{background:rgba(255,71,87,.1);color:var(--danger);border:1px solid rgba(255,71,87,.3);}
+.btn-danger-soft:hover{background:rgba(255,71,87,.2);}
+.btn-whatsapp{background:#25d366;color:#fff;border:none;gap:7px;}
+.btn-whatsapp:hover{background:#1ebe5d;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,211,102,.4);}
+.bottom-bar .spacer{flex:1;}
+
+/* ── WHATSAPP FLOAT ── */
+#wa-float{position:fixed;bottom:78px;right:24px;width:52px;height:52px;background:#25d366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(37,211,102,.5);z-index:200;text-decoration:none;transition:transform .2s,box-shadow .2s;animation:waPulse 2.5s infinite;}
+#wa-float:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(37,211,102,.7);animation:none;}
+@keyframes waPulse{0%,100%{box-shadow:0 4px 18px rgba(37,211,102,.5);}50%{box-shadow:0 4px 28px rgba(37,211,102,.85);}}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border-light);border-radius:12px;width:580px;max-width:95vw;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:modalIn .2s ease;}
+@keyframes modalIn{from{opacity:0;transform:scale(.95);}to{opacity:1;transform:scale(1);}}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;font-weight:600;font-size:13px;}
+.modal-close{margin-left:auto;background:none;border:none;color:var(--text2);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;transition:color .1s;}
+.modal-close:hover{color:var(--danger);}
+.modal-search{padding:12px 16px;border-bottom:1px solid var(--border);}
+.modal-search input{width:100%;background:var(--input-bg);border:1px solid var(--border-light);border-radius:7px;color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:13px;padding:8px 12px;outline:none;}
+.modal-search input:focus{border-color:var(--accent);}
+.modal-list{overflow-y:auto;flex:1;}
+.modal-item{padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .1s;display:flex;gap:10px;align-items:baseline;}
+.modal-item:hover{background:var(--row-hover);}
+.mi-code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent);min-width:90px;flex-shrink:0;}
+.mi-name{font-size:13px;color:var(--text);flex:1;}
+.mi-extra{font-size:11px;color:var(--text3);white-space:nowrap;}
+.modal-empty{padding:24px;text-align:center;color:var(--text3);font-size:13px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:70px;right:24px;background:var(--success);color:#000;font-weight:600;font-size:12px;padding:10px 18px;border-radius:8px;display:none;animation:slideUp .3s ease;z-index:9999;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--text3);}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══════════════════════════════════════════════ -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+    </svg>
+    Pedidos a Clientes
+  </div>
+  <div class="toolbar-sep"></div>
+  <button class="btn-toolbar" title="Nuevo"    onclick="newOrder()">＋</button>
+  <button class="btn-toolbar success" title="Guardar" onclick="saveOrder()">💾</button>
+  <button class="btn-toolbar" title="Imprimir" onclick="window.print()">🖨</button>
+  <div class="toolbar-sep"></div>
+  <button class="btn-toolbar" title="Primero"  onclick="navigate('first')">⏮</button>
+  <button class="btn-toolbar" title="Anterior" onclick="navigate('prev')">◀</button>
+  <button class="btn-toolbar" title="Siguiente"onclick="navigate('next')">▶</button>
+  <button class="btn-toolbar" title="Último"   onclick="navigate('last')">⏭</button>
+  <div class="toolbar-sep"></div>
+  <button class="btn-toolbar" title="Buscar pedido" onclick="toggleSearch()">🔍</button>
+  <span class="topbar-title">factu99 — Pedidos</span>
+  <div class="clock" id="clock">00:00</div>
+</div>
+
+<!-- ══ MAIN ════════════════════════════════════════════════ -->
+<div class="main">
+  <div class="sidebar"></div>
+  <div class="content">
+
+    <!-- ENCABEZADO -->
+    <div class="card">
+      <div class="card-header"><span class="dot"></span>Encabezado del Pedido</div>
+
+      <!-- Número + estados -->
+      <div class="status-row">
+        <div class="field-num">
+          <label>Número</label>
+          <input type="text" id="numero" placeholder="Auto">
+        </div>
+        <div class="status-badges">
+          <label class="badge-check" id="badge-anulado" onclick="toggleBadge(this,'checked-danger')">
+            <input type="checkbox"><span>⊘ Anulado</span>
+          </label>
+          <label class="badge-check" id="badge-impreso" onclick="toggleBadge(this,'checked')">
+            <input type="checkbox"><span>🖨 Impreso</span>
+          </label>
+          <label class="badge-check" id="badge-espera" onclick="toggleBadge(this,'checked-warn')">
+            <input type="checkbox"><span>⏸ En espera</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Campos -->
+      <div class="form-grid">
+        <div class="form-col">
+          <div class="field-row">
+            <label>Cliente</label>
+            <input class="field-input medium" type="text" id="cliente-cod" placeholder="NIT">
+            <input class="field-input" type="text" id="cliente-nom" placeholder="Razón social">
+            <button class="btn-lookup" onclick="buscarCliente()" title="Buscar cliente">🔍</button>
+          </div>
+          <div class="field-row">
+            <label>Sucursal</label>
+            <select class="field-input" id="sucursal">
+              <option>GUARUMO</option>
+              <option>PRINCIPAL</option>
+              <option>NORTE</option>
+              <option>SUR</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Vendedor</label>
+            <input class="field-input short" type="text" id="vendedor-cod" placeholder="Cód">
+            <input class="field-input" type="text" id="vendedor-nom" placeholder="Nombre vendedor">
+            <button class="btn-lookup" onclick="buscarVendedor()" title="Buscar vendedor">🔍</button>
+          </div>
+        </div>
+        <div class="form-col">
+          <div class="field-row">
+            <label>Despacho</label>
+            <input class="field-input" type="date" id="despacho">
+          </div>
+          <div class="field-row">
+            <label>Fecha</label>
+            <input class="field-input" type="date" id="fecha">
+          </div>
+          <div class="field-row">
+            <label>Vencim</label>
+            <input class="field-input medium" type="date" id="vencim">
+            <label style="width:auto;margin-left:8px;">Plazo</label>
+            <input class="field-input short" type="number" id="plazo" value="0" oninput="calcVencim()">
+          </div>
+          <div class="field-row">
+            <label>Nº Items</label>
+            <input class="field-input short" type="text" id="n-items" value="0" readonly style="color:var(--accent2)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Memo -->
+      <div class="memo-area">
+        <textarea class="field-input" id="memo" placeholder="Observaciones / notas del pedido..."></textarea>
+      </div>
+
+      <!-- Dirección -->
+      <div class="address-row">
+        <div style="flex:2;display:flex;align-items:center;gap:8px;">
+          <label style="font-size:11px;color:var(--text2);width:60px;text-align:right;">Dirección</label>
+          <input class="field-input" type="text" id="direccion" placeholder="Dirección de entrega">
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:8px;">
+          <label style="font-size:11px;color:var(--text2);width:40px;text-align:right;">Ciudad</label>
+          <input class="field-input" type="text" id="ciudad" placeholder="Ciudad">
+        </div>
+      </div>
+
+      <!-- Totales -->
+      <div class="totals-bar">
+        <div class="total-item">
+          <label>Subtotal</label>
+          <div class="val" id="subtotal">0,00</div>
+        </div>
+        <div class="sep-v"></div>
+        <div class="total-item">
+          <label>- Descuento</label>
+          <div class="val desc" id="vlr-desc">0,00</div>
+        </div>
+        <div class="sep-v"></div>
+        <div class="total-item">
+          <label>IVA discriminado</label>
+          <div class="val" id="iva">0,00</div>
+        </div>
+        <div class="sep-v"></div>
+        <div class="total-item" style="margin-left:auto;">
+          <label style="font-weight:700;color:var(--text);">TOTAL</label>
+          <div class="val total" id="total">0,00</div>
+        </div>
+        <div class="sep-v"></div>
+        <div class="total-item">
+          <label style="color:var(--accent3);font-weight:600;">⚖ Peso Pedido</label>
+          <div class="val peso" id="peso-total">0,000 kg</div>
+        </div>
+      </div>
+    </div><!-- /card encabezado -->
+
+    <!-- TABLA DE ÍTEMS -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:32px">#</th>
+            <th style="min-width:110px">Referencia</th>
+            <th style="min-width:220px">Descripción</th>
+            <th style="width:30px"></th>
+            <th style="min-width:80px">Lote</th>
+            <th style="min-width:75px">Cantidad</th>
+            <th style="min-width:120px">Precio (con IVA)</th>
+            <th style="min-width:55px">% Desc</th>
+            <th style="min-width:50px">% IVA</th>
+            <th style="min-width:120px">Subtotal (sin IVA)</th>
+            <th style="min-width:80px">Peso/und kg</th>
+            <th style="min-width:80px">Costo</th>
+            <th style="min-width:70px">Concepto</th>
+            <th style="width:28px"></th>
+          </tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+      <button class="add-row-btn" onclick="addRow()">＋ Agregar ítem</button>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ══ BOTTOM BAR ══════════════════════════════════════════ -->
+<div class="bottom-bar">
+  <button class="btn-action btn-primary"   onclick="saveOrder()">💾 Guardar</button>
+  <button class="btn-action btn-secondary" onclick="newOrder()">＋ Nuevo</button>
+  <button class="btn-action btn-secondary" onclick="window.print()">🖨 Imprimir</button>
+  <button class="btn-action btn-whatsapp"  onclick="sendWhatsApp()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    WhatsApp
+  </button>
+  <div class="spacer"></div>
+  <button class="btn-action btn-danger-soft" onclick="deleteOrder()">🗑 Anular</button>
+</div>
+
+<!-- ══ MODAL BUSCADOR ══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modal-title">🔍 Buscar</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-search">
+      <input type="text" id="modal-input" placeholder="Escribe para buscar..." oninput="modalSearch(this.value)">
+    </div>
+    <div class="modal-list" id="modal-list">
+      <div class="modal-empty">Escribe al menos 2 caracteres...</div>
+    </div>
+  </div>
+</div>
+
+<!-- Botón flotante WhatsApp -->
+<a id="wa-float" href="#" onclick="sendWhatsApp();return false;" title="Enviar por WhatsApp">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+</a>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ JAVASCRIPT ══════════════════════════════════════════ -->
+<script>
+// ══════════════════════════════════════════════════════════
+//  CONFIG — apunta a tu API en Render
+// ══════════════════════════════════════════════════════════
+const API_BASE = 'https://api-pedidos.onrender.com'; // ← cambia por tu URL de Render
+
+// ══════════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════════
+let orders     = JSON.parse(localStorage.getItem('pedidos_factu99') || '[]');
+let currentIdx = orders.length - 1;
+let rowCount   = 0;
+
+// ── Reloj ──────────────────────────────────────────────────
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+}
+tick(); setInterval(tick, 10000);
+
+// ── Fechas iniciales ───────────────────────────────────────
+(function() {
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha').value    = hoy;
+  document.getElementById('despacho').value = hoy;
+  document.getElementById('vencim').value   = hoy;
+})();
+
+// ── Calcular vencimiento por plazo ─────────────────────────
+function calcVencim() {
+  const dias = parseInt(document.getElementById('plazo').value) || 0;
+  const base = new Date(document.getElementById('fecha').value);
+  if (!isNaN(base)) {
+    base.setDate(base.getDate() + dias);
+    document.getElementById('vencim').value = base.toISOString().split('T')[0];
+  }
+}
+
+// ── Badges estado ──────────────────────────────────────────
+function toggleBadge(el, cls) {
+  const active = el.classList.contains(cls);
+  el.classList.remove('checked','checked-warn','checked-danger');
+  if (!active) el.classList.add(cls);
+}
+
+// ══════════════════════════════════════════════════════════
+//  TABLA DE ÍTEMS
+//  Índices de inputs por fila:
+//  0=ref  1=desc  [btn]  2=lote  3=qty  4=precioIVA
+//  5=descPct  6=ivaPct  7=subtotal(ro)  8=peso  9=costo  10=conc
+// ══════════════════════════════════════════════════════════
+function addRow(data = {}) {
+  rowCount++;
+  const tbody = document.getElementById('items-body');
+  const tr    = document.createElement('tr');
+  tr.dataset.id = rowCount;
+  if (!data.ref) tr.classList.add('new-row');
+  tr.innerHTML = `
+    <td class="row-num">${tbody.children.length + 1}</td>
+    <td><input class="td-input" placeholder="REF" value="${data.ref||''}" oninput="recalc()"></td>
+    <td><input class="td-input" placeholder="Descripción del producto" value="${data.desc||''}"></td>
+    <td><button class="btn-lookup" onclick="buscarProducto(this)" title="Buscar producto">🔍</button></td>
+    <td><input class="td-input" placeholder="" value="${data.lote||''}"></td>
+    <td><input class="td-input num" type="number" placeholder="0" value="${data.qty||''}" oninput="updateRow(this)"></td>
+    <td><input class="td-input num" type="number" placeholder="0.00" value="${data.vu||''}" oninput="updateRow(this)"></td>
+    <td><input class="td-input num" type="number" placeholder="0" value="${data.desc_pct||0}" oninput="updateRow(this)"></td>
+    <td><input class="td-input num" type="number" placeholder="0" value="${data.iva_pct||19}" oninput="updateRow(this)"></td>
+    <td><input class="td-input num" id="sub-row-${rowCount}" readonly value="${data.subtotal||'0,00'}" style="color:var(--accent2)"></td>
+    <td><input class="td-input num" type="number" placeholder="0.000" step="0.001" value="${data.peso||''}" oninput="recalc()"></td>
+    <td><input class="td-input num" type="number" placeholder="0.00" value="${data.costo||''}"></td>
+    <td><input class="td-input" placeholder="" value="${data.conc||''}"></td>
+    <td><button class="btn-del" onclick="delRow(this)">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  renumber();
+  recalc();
+}
+
+function delRow(btn) {
+  btn.closest('tr').remove();
+  renumber();
+  recalc();
+}
+
+function renumber() {
+  document.querySelectorAll('#items-body tr').forEach((tr,i) => {
+    tr.querySelector('.row-num').textContent = i + 1;
+  });
+}
+
+// ── Índices de inputs en cada fila ─────────────────────────
+// querySelectorAll('input') ignora el <button>, así que:
+// ins[0]=ref  ins[1]=desc  ins[2]=lote  ins[3]=qty
+// ins[4]=precioIVA  ins[5]=descPct  ins[6]=ivaPct
+// ins[7]=subtotal(ro)  ins[8]=peso  ins[9]=costo  ins[10]=conc
+
+function getRowInputs(tr) {
+  const ins = tr.querySelectorAll('input');
+  return {
+    ref:      ins[0], desc:     ins[1], lote:    ins[2],
+    qty:      ins[3], precio:   ins[4], descPct: ins[5],
+    ivaPct:   ins[6], subtotal: ins[7], peso:    ins[8],
+    costo:    ins[9], conc:     ins[10]
+  };
+}
+
+function updateRow(inp) {
+  const ins    = getRowInputs(inp.closest('tr'));
+  const qty    = parseFloat(ins.qty.value)    || 0;
+  const precio = parseFloat(ins.precio.value) || 0; // precio CON IVA
+  const dPct   = parseFloat(ins.descPct.value)|| 0;
+  const ivaPct = parseFloat(ins.ivaPct.value) || 0;
+  // Discriminar IVA → base sin IVA
+  const base   = precio / (1 + ivaPct / 100);
+  const neto   = qty * base * (1 - dPct / 100);
+  ins.subtotal.value = fmt(neto);
+  recalc();
+}
+
+function recalc() {
+  let subtotalBase = 0, descTotal = 0, ivaTotal = 0, pesoTotal = 0;
+  document.querySelectorAll('#items-body tr').forEach(tr => {
+    const ins    = getRowInputs(tr);
+    const qty    = parseFloat(ins.qty.value)    || 0;
+    const precio = parseFloat(ins.precio.value) || 0;
+    const dPct   = parseFloat(ins.descPct.value)|| 0;
+    const ivaPct = parseFloat(ins.ivaPct.value) || 0;
+    const peso   = parseFloat(ins.peso.value)   || 0;
+    // Discriminar IVA
+    const base      = precio / (1 + ivaPct / 100);
+    const brutoBase = qty * base;
+    const disc      = brutoBase * dPct / 100;
+    const neto      = brutoBase - disc;
+    const ivaLinea  = neto * ivaPct / 100;
+    subtotalBase += brutoBase;
+    descTotal    += disc;
+    ivaTotal     += ivaLinea;
+    pesoTotal    += qty * peso;
+    // actualizar subtotal de fila
+    const sc = tr.querySelector('[id^="sub-row-"]');
+    if (sc) sc.value = fmt(neto);
+  });
+  const total = subtotalBase - descTotal + ivaTotal;
+  document.getElementById('subtotal').textContent  = fmt(subtotalBase);
+  document.getElementById('vlr-desc').textContent  = fmt(descTotal);
+  document.getElementById('iva').textContent       = fmt(ivaTotal);
+  document.getElementById('total').textContent     = fmt(total);
+  document.getElementById('peso-total').textContent =
+    pesoTotal.toLocaleString('es-CO',{minimumFractionDigits:3,maximumFractionDigits:3}) + ' kg';
+  document.getElementById('n-items').value =
+    document.querySelectorAll('#items-body tr').length;
+}
+
+function fmt(n) {
+  return Number(n).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+// ══════════════════════════════════════════════════════════
+//  RECOGER FORMULARIO
+// ══════════════════════════════════════════════════════════
+function collectOrder() {
+  const items = [];
+  document.querySelectorAll('#items-body tr').forEach(tr => {
+    const ins = getRowInputs(tr);
+    items.push({
+      ref:      ins.ref.value,    desc:     ins.desc.value,
+      lote:     ins.lote.value,   qty:      ins.qty.value,
+      vu:       ins.precio.value, desc_pct: ins.descPct.value,
+      iva_pct:  ins.ivaPct.value, subtotal: ins.subtotal.value,
+      peso:     ins.peso.value,   costo:    ins.costo.value,
+      conc:     ins.conc.value
+    });
+  });
+  return {
+    numero:      document.getElementById('numero').value,
+    anulado:     document.getElementById('badge-anulado').classList.contains('checked-danger'),
+    impreso:     document.getElementById('badge-impreso').classList.contains('checked'),
+    espera:      document.getElementById('badge-espera').classList.contains('checked-warn'),
+    clienteCod:  document.getElementById('cliente-cod').value,
+    clienteNom:  document.getElementById('cliente-nom').value,
+    sucursal:    document.getElementById('sucursal').value,
+    vendedorCod: document.getElementById('vendedor-cod').value,
+    vendedorNom: document.getElementById('vendedor-nom').value,
+    despacho:    document.getElementById('despacho').value,
+    fecha:       document.getElementById('fecha').value,
+    vencim:      document.getElementById('vencim').value,
+    plazo:       document.getElementById('plazo').value,
+    memo:        document.getElementById('memo').value,
+    direccion:   document.getElementById('direccion').value,
+    ciudad:      document.getElementById('ciudad').value,
+    subtotal:    document.getElementById('subtotal').textContent,
+    descuento:   document.getElementById('vlr-desc').textContent,
+    iva:         document.getElementById('iva').textContent,
+    total:       document.getElementById('total').textContent,
+    pesoTotal:   document.getElementById('peso-total').textContent.replace(' kg','').replace(/\./g,'').replace(',','.'),
+    items
+  };
+}
+
+// ══════════════════════════════════════════════════════════
+//  CARGAR FORMULARIO
+// ══════════════════════════════════════════════════════════
+function loadOrder(o) {
+  if (!o) return;
+  document.getElementById('numero').value      = o.numero      || '';
+  document.getElementById('cliente-cod').value = o.clienteCod  || '';
+  document.getElementById('cliente-nom').value = o.clienteNom  || '';
+  document.getElementById('sucursal').value    = o.sucursal    || 'GUARUMO';
+  document.getElementById('vendedor-cod').value= o.vendedorCod || '';
+  document.getElementById('vendedor-nom').value= o.vendedorNom || '';
+  document.getElementById('despacho').value    = o.despacho    || '';
+  document.getElementById('fecha').value       = o.fecha       || '';
+  document.getElementById('vencim').value      = o.vencim      || '';
+  document.getElementById('plazo').value       = o.plazo       || 0;
+  document.getElementById('memo').value        = o.memo        || '';
+  document.getElementById('direccion').value   = o.direccion   || '';
+  document.getElementById('ciudad').value      = o.ciudad      || '';
+  // badges
+  setBadge('badge-anulado', o.anulado, 'checked-danger');
+  setBadge('badge-impreso', o.impreso, 'checked');
+  setBadge('badge-espera',  o.espera,  'checked-warn');
+  // ítems
+  document.getElementById('items-body').innerHTML = '';
+  rowCount = 0;
+  (o.items || []).forEach(addRow);
+  recalc();
+}
+
+function setBadge(id, val, cls) {
+  const el = document.getElementById(id);
+  el.classList.remove('checked','checked-warn','checked-danger');
+  if (val) el.classList.add(cls);
+}
+
+// ══════════════════════════════════════════════════════════
+//  GUARDAR → API + localStorage backup
+// ══════════════════════════════════════════════════════════
+async function saveOrder() {
+  const o = collectOrder();
+  try {
+    const r = await fetch(`${API_BASE}/api/pedidos`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(o)
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error);
+    document.getElementById('numero').value = data.numero;
+    o.numero = data.numero;
+    guardarLocal(o);
+    toast('✅ Guardado: ' + data.numero);
+  } catch(e) {
+    if (!o.numero) o.numero = 'LOCAL-' + Date.now();
+    document.getElementById('numero').value = o.numero;
+    guardarLocal(o);
+    toast('⚠️ Sin API — guardado local');
+  }
+}
+
+function guardarLocal(o) {
+  if (currentIdx >= 0 && currentIdx < orders.length) orders[currentIdx] = o;
+  else { orders.push(o); currentIdx = orders.length - 1; }
+  localStorage.setItem('pedidos_factu99', JSON.stringify(orders));
+}
+
+// ══════════════════════════════════════════════════════════
+//  NUEVO
+// ══════════════════════════════════════════════════════════
+function newOrder() {
+  orders.push({});
+  currentIdx = orders.length - 1;
+  clearForm();
+  toast('Nuevo pedido listo');
+}
+
+function clearForm() {
+  ['numero','cliente-cod','cliente-nom','vendedor-cod','vendedor-nom','memo','direccion','ciudad']
+    .forEach(id => document.getElementById(id).value = '');
+  document.getElementById('plazo').value = 0;
+  const hoy = new Date().toISOString().split('T')[0];
+  document.getElementById('fecha').value    = hoy;
+  document.getElementById('despacho').value = hoy;
+  document.getElementById('vencim').value   = hoy;
+  ['badge-anulado','badge-impreso','badge-espera'].forEach(id =>
+    document.getElementById(id).classList.remove('checked','checked-warn','checked-danger'));
+  document.getElementById('items-body').innerHTML = '';
+  rowCount = 0;
+  recalc();
+  addRow(); addRow(); addRow();
+}
+
+// ══════════════════════════════════════════════════════════
+//  ELIMINAR
+// ══════════════════════════════════════════════════════════
+async function deleteOrder() {
+  if (!confirm('¿Anular/eliminar este pedido?')) return;
+  const num = document.getElementById('numero').value;
+  if (num && !num.startsWith('LOCAL-')) {
+    try { await fetch(`${API_BASE}/api/pedidos/${num}`, {method:'DELETE'}); } catch(e) {}
+  }
+  if (currentIdx >= 0 && currentIdx < orders.length) {
+    orders.splice(currentIdx, 1);
+    localStorage.setItem('pedidos_factu99', JSON.stringify(orders));
+  }
+  currentIdx = orders.length - 1;
+  if (currentIdx >= 0) loadOrder(orders[currentIdx]);
+  else clearForm();
+  toast('Pedido eliminado');
+}
+
+// ══════════════════════════════════════════════════════════
+//  NAVEGAR entre pedidos locales
+// ══════════════════════════════════════════════════════════
+function navigate(dir) {
+  if (!orders.length) return;
+  if (dir === 'first') currentIdx = 0;
+  else if (dir === 'last')  currentIdx = orders.length - 1;
+  else if (dir === 'prev')  currentIdx = Math.max(0, currentIdx - 1);
+  else if (dir === 'next')  currentIdx = Math.min(orders.length - 1, currentIdx + 1);
+  loadOrder(orders[currentIdx]);
+}
+
+// ══════════════════════════════════════════════════════════
+//  BUSCAR PEDIDO (en API)
+// ══════════════════════════════════════════════════════════
+async function toggleSearch() {
+  const q = prompt('Buscar pedido (número o nombre cliente):');
+  if (!q) return;
+  try {
+    const r     = await fetch(`${API_BASE}/api/pedidos?q=${encodeURIComponent(q)}`);
+    const lista = await r.json();
+    if (!lista.length) { toast('No encontrado: ' + q); return; }
+    if (lista.length === 1) {
+      await cargarPedidoAPI(lista[0].numero);
+    } else {
+      const ops = lista.map((p,i) =>
+        `${i+1}. Ped ${p.numero} — ${p.cliente_nom} — $${Number(p.total).toLocaleString('es-CO')}`
+      ).join('\n');
+      const sel = parseInt(prompt(`Selecciona (1-${lista.length}):\n${ops}`)) - 1;
+      if (sel >= 0 && sel < lista.length) await cargarPedidoAPI(lista[sel].numero);
+    }
+  } catch(e) {
+    const idx = orders.findIndex(o => o.numero?.toLowerCase().includes(q.toLowerCase()));
+    if (idx >= 0) { currentIdx = idx; loadOrder(orders[idx]); toast('Pedido encontrado (local)'); }
+    else toast('No encontrado: ' + q);
+  }
+}
+
+async function cargarPedidoAPI(numero) {
+  try {
+    const r    = await fetch(`${API_BASE}/api/pedidos/${numero}`);
+    const data = await r.json();
+    const cab  = data.cabecera;
+    const o = {
+      numero:      cab.numero,
+      clienteCod:  cab.cliente_nit,
+      clienteNom:  cab.cliente_nom,
+      sucursal:    cab.sucursal,
+      vendedorCod: cab.vendedor_cod,
+      vendedorNom: cab.vendedor_nom,
+      despacho:    cab.despacho?.split('T')[0],
+      fecha:       cab.fecha?.split('T')[0],
+      vencim:      cab.vencimiento?.split('T')[0],
+      plazo:       cab.plazo_dias,
+      memo:        cab.memo,
+      direccion:   cab.direccion,
+      ciudad:      cab.ciudad,
+      anulado:     cab.anulado,
+      impreso:     cab.impreso,
+      espera:      cab.en_espera,
+      items: (data.items || []).map(d => ({
+        ref:      d.referencia,
+        desc:     d.descripcion,
+        lote:     d.lote,
+        qty:      d.cantidad,
+        vu:       d.precio_con_iva,
+        desc_pct: d.desc_pct,
+        iva_pct:  d.iva_pct,
+        subtotal: d.subtotal,
+        peso:     d.peso_unit,
+        costo:    d.costo,
+        conc:     d.concepto
+      }))
+    };
+    loadOrder(o);
+    orders.push(o);
+    currentIdx = orders.length - 1;
+    localStorage.setItem('pedidos_factu99', JSON.stringify(orders));
+    toast('✅ Pedido ' + numero + ' cargado');
+  } catch(e) {
+    toast('Error al cargar pedido: ' + e.message);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+//  MODAL BUSCADOR
+// ══════════════════════════════════════════════════════════
+let modalCallback = null;
+let modalDebounce = null;
+
+function openModal(title, searchFn, selectFn) {
+  document.getElementById('modal-title').textContent = '🔍 ' + title;
+  document.getElementById('modal-input').value = '';
+  document.getElementById('modal-list').innerHTML =
+    '<div class="modal-empty">Escribe al menos 2 caracteres...</div>';
+  document.getElementById('modal-overlay').classList.add('open');
+  modalCallback   = selectFn;
+  window._searchFn = searchFn;
+  setTimeout(() => document.getElementById('modal-input').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalCallback = null;
+}
+
+function modalSearch(q) {
+  clearTimeout(modalDebounce);
+  if (!q || q.length < 2) {
+    document.getElementById('modal-list').innerHTML =
+      '<div class="modal-empty">Escribe al menos 2 caracteres...</div>';
+    return;
+  }
+  modalDebounce = setTimeout(() => window._searchFn(q), 300);
+}
+
+function renderModalItems(items) {
+  const list = document.getElementById('modal-list');
+  if (!items.length) { list.innerHTML = '<div class="modal-empty">Sin resultados</div>'; return; }
+  list.innerHTML = items.map(it =>
+    `<div class="modal-item" onclick='modalSelect(${JSON.stringify(it)})'>
+      <span class="mi-code">${it.codigo||''}</span>
+      <span class="mi-name">${it.nombre||''}</span>
+      <span class="mi-extra">${it.extra||''}</span>
+    </div>`
+  ).join('');
+}
+
+function modalSelect(item) {
+  if (modalCallback) modalCallback(item);
+  closeModal();
+}
+
+// ── Buscar Cliente ─────────────────────────────────────────
+// BD: dbo.clientes → nit, razon_social, ciudad, direccion
+function buscarCliente() {
+  openModal('Buscar Cliente',
+    async (q) => {
+      try {
+        const r = await fetch(`${API_BASE}/api/clientes?q=${encodeURIComponent(q)}`);
+        const data = await r.json();
+        renderModalItems(data.map(c => ({
+          codigo:    c.nit,
+          nombre:    c.razon_social,
+          extra:     c.ciudad || '',
+          nit:       c.nit,
+          direccion: c.direccion || '',
+          ciudad:    c.ciudad    || '',
+          vendedor:  c.vendedor  || ''
+        })));
+      } catch(e) { renderModalItems([]); }
+    },
+    (item) => {
+      document.getElementById('cliente-cod').value = item.nit;
+      document.getElementById('cliente-nom').value = item.nombre;
+      document.getElementById('direccion').value   = item.direccion;
+      document.getElementById('ciudad').value      = item.ciudad;
+      // Si el cliente tiene vendedor asignado, prellenar
+      if (item.vendedor) document.getElementById('vendedor-cod').value = item.vendedor;
+    }
+  );
+}
+
+// ── Buscar Vendedor ────────────────────────────────────────
+// BD: dbo.vendedores → codigo, nombre
+function buscarVendedor() {
+  openModal('Buscar Vendedor',
+    async (q) => {
+      try {
+        const r = await fetch(`${API_BASE}/api/vendedores?q=${encodeURIComponent(q)}`);
+        const data = await r.json();
+        renderModalItems(data.map(v => ({
+          codigo: v.codigo,
+          nombre: v.nombre,
+          extra:  ''
+        })));
+      } catch(e) { renderModalItems([]); }
+    },
+    (item) => {
+      document.getElementById('vendedor-cod').value = item.codigo;
+      document.getElementById('vendedor-nom').value = item.nombre;
+    }
+  );
+}
+
+// ── Buscar Producto ────────────────────────────────────────
+// BD: dbo.kardex → referencia, nombre_producto, precio_base_venta, porcentaje_iva, peso
+function buscarProducto(btn) {
+  const tr = btn.closest('tr');
+  openModal('Buscar Producto',
+    async (q) => {
+      try {
+        const r = await fetch(`${API_BASE}/api/productos?q=${encodeURIComponent(q)}`);
+        const data = await r.json();
+        renderModalItems(data.map(p => ({
+          codigo:      p.referencia,
+          nombre:      p.nombre_producto,
+          extra:       '$' + Number(p.precio_con_iva||0).toLocaleString('es-CO'),
+          referencia:  p.referencia,
+          descripcion: p.nombre_producto,
+          precio:      p.precio_con_iva,
+          iva_pct:     p.porcentaje_iva,
+          peso:        p.peso
+        })));
+      } catch(e) { renderModalItems([]); }
+    },
+    (item) => {
+      const ins = getRowInputs(tr);
+      ins.ref.value    = item.referencia  || '';
+      ins.desc.value   = item.descripcion || '';
+      ins.precio.value = item.precio      || '';
+      ins.ivaPct.value = item.iva_pct     || 19;
+      ins.peso.value   = item.peso        || '';
+      updateRow(ins.precio);
+    }
+  );
+}
+
+// ══════════════════════════════════════════════════════════
+//  WHATSAPP — número 3117700431
+// ══════════════════════════════════════════════════════════
+function sendWhatsApp() {
+  const num      = document.getElementById('numero').value    || 'S/N';
+  const cliente  = document.getElementById('cliente-nom').value || 'Cliente';
+  const fecha    = document.getElementById('fecha').value     || '';
+  const sucursal = document.getElementById('sucursal').value;
+  const vendedor = document.getElementById('vendedor-nom').value || '-';
+  const ciudad   = document.getElementById('ciudad').value    || '-';
+  const total    = document.getElementById('total').textContent;
+  const peso     = document.getElementById('peso-total').textContent;
+
+  let lineas = '';
+  document.querySelectorAll('#items-body tr').forEach((tr, i) => {
+    const ins = getRowInputs(tr);
+    const ref  = ins.ref.value;
+    const desc = ins.desc.value;
+    const qty  = ins.qty.value;
+    const sub  = ins.subtotal.value;
+    if (ref || desc)
+      lineas += `%0A  ${i+1}. ${ref||'-'} ${desc||'-'} x${qty} = $${sub}`;
+  });
+
+  const msg =
+    `*PEDIDO No. ${num}*%0A` +
+    `Cliente: ${cliente}%0A` +
+    `Fecha: ${fecha} | Sucursal: ${sucursal}%0A` +
+    `Vendedor: ${vendedor} | Ciudad: ${ciudad}%0A` +
+    `─────────────────${lineas}%0A` +
+    `─────────────────%0A` +
+    `Peso total: ${peso}%0A` +
+    `*TOTAL: $${total}*`;
+
+  window.open('https://wa.me/573117700431?text=' + msg, '_blank');
+}
+
+// ══════════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════════
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent  = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2800);
+}
+
+// ══════════════════════════════════════════════════════════
+//  ARRANQUE
+// ══════════════════════════════════════════════════════════
+if (orders.length > 0) {
+  currentIdx = orders.length - 1;
+  loadOrder(orders[currentIdx]);
+} else {
+  addRow(); addRow(); addRow();
+}
+</script>
+</body>
+</html>
